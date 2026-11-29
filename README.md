@@ -61,6 +61,7 @@ speck-sight/
 ├── data/                          # Cached datasets (.npz, gitignored)
 ├── checkpoints/                   # Best validation ResNet checkpoints (.pt, gitignored)
 ├── requirements.txt               # Project dependencies
+├── RESULTS.md                     # Consolidated experimental results report (Tables 1-6 & Rounds 1-22)
 ├── run_all.py                     # Unified CLI runner (Tables 1-6, 1..22 sweep & Gohr sweep)
 └── generate_dataset_and_test.py   # Lightweight smoke-test script
 ```
@@ -100,6 +101,8 @@ jupyter lab notebooks/mind_crypt_analysis.ipynb
 ---
 
 ## Key Empirical Findings (`results/` & Notebook)
+
+> See the complete consolidated tables in **[RESULTS.md](RESULTS.md)**.
 
 | Setting | Round(s) | Test Accuracy | Interpretation |
 |---|---|---|---|
