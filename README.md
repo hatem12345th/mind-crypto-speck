@@ -1,4 +1,4 @@
-# MIND-Crypt: Assessing Cryptographic Indistinguishability of SPECK32/64
+# MIND-Crypt: Assessing Cryptographic Indistinguishability of SPECK32/64 XXX
 
 A reproduction, full 22-round evaluation, and ablation framework for **MIND-Crypt** based on:
 > *Breaking Indistinguishability with Transfer Learning: A First Look at SPECK32/64 Lightweight Block Ciphers* ([arXiv:2405.19683](https://arxiv.org/html/2405.19683v1))  
