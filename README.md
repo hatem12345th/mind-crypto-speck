@@ -48,6 +48,7 @@ mind-crypto-speck/
 │   └── reporting.py               # ASCII tables, JSON/CSV export, 95% CIs & p-values vs. chance
 ├── notebooks/
 │   └── mind_crypt_analysis.ipynb  # Executed notebook with plots, ROC curves, ablations & avalanche heatmap
+├── docs/screenshots/              # PNG figures exported from the executed notebook
 ├── results/
 │   ├── exp_a_results.{csv,json}   # Part 1 DeepAnalyst results (Rounds 5, 6, 21, 22)
 │   ├── exp_b_results.{csv,json}   # Part 1 TransferAnalyst results (5k, 10k, 25k/class)
@@ -138,6 +139,18 @@ jupyter lab notebooks/mind_crypt_analysis.ipynb
 | **Gohr Differential (`Δ=(0x0040, 0)`, random keys), 3 seeds** | `1 → 6` | `1.000 → 0.648 ± 0.009` | The same ResNet (`num_channels=4`) learns real differential trails across unseen random keys. |
 | **Gohr Differential, deeper ResNet (depth 5, 300k pairs)** | `5, 6` | `0.884`, `0.720` | More capacity and data raise accuracy, approaching Gohr's 0.93 / 0.79. |
 | **Gohr Differential, both budgets** | `7 → 22` | `0.494 – 0.503` | No bias **detected** (1 of 50 evaluations across seeds and budgets has p < 0.05, as chance predicts). This is a budget limit: Gohr (2019) reaches ≈0.62 at round 7 with a depth-10 ResNet trained on 10⁷ samples. |
+
+### Visual results (exported from the executed notebook)
+
+> These are the actual PNG figures embedded in `notebooks/mind_crypt_analysis.ipynb`, exported to `docs/screenshots/` so they render directly on GitHub.
+
+| Figure | What it shows |
+|---|---|
+| ![Full 22-round sweep](docs/screenshots/01_round_sweep.png) | CBC DeepAnalyst/TransferAnalyst stay at chance for rounds 1–22 while the Gohr differential distinguisher works through round 6. |
+| ![Paper evaluation matrix](docs/screenshots/02_paper_matrix.png) | Tables 1–3 bar charts and Tables 4–6 sample-size scaling for rounds 5, 6, 21, 22. |
+| ![Memorization vs generalization](docs/screenshots/03_memorization.png) | Round-5 random-IV CBC training curves: training accuracy diverges while validation/test stay at 0.50. |
+| ![Ablation, ROC and confusion matrix](docs/screenshots/04_ablation_roc.png) | Fixed-IV CBC and the Gohr differential distinguisher compared with the chance-level random-IV setting. |
+| ![Avalanche / bit diffusion](docs/screenshots/05_avalanche.png) | Single-bit plaintext difference propagated through all 22 rounds. |
 
 ### Why ciphertext-only CBC gives exactly 50%
 
