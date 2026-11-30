@@ -143,6 +143,46 @@ class TestExperimentPipeline(unittest.TestCase):
             self.assertTrue(os.path.exists(os.path.join(cfg.results_dir, 'exp_b_results.csv')))
             self.assertTrue(os.path.exists(os.path.join(cfg.results_dir, 'exp_b_results.json')))
 
+    def test_representative_tuning_reused_across_records(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cfg = ExperimentConfig(
+                data_dir=os.path.join(tmpdir, 'data'),
+                checkpoint_dir=os.path.join(tmpdir, 'checkpoints'),
+                results_dir=os.path.join(tmpdir, 'results'),
+                rounds=[5],
+                transitions=[],
+                dl_train_per_class=100,
+                dl_val_per_class=20,
+                dl_test_per_class=20,
+                tl_sample_sizes=[20, 40],
+                tl_test_per_class=20,
+                tune_xgb=True,
+                tune_n_iter=1,
+                tune_cv=2,
+                tune_cap_per_class=20,
+                tune_test_per_class=20,
+                num_filters=8,
+                d1=16,
+                d2=16,
+                epochs=1,
+                batch_size=64,
+                xgb_n_estimators=10,
+                xgb_max_depth=3,
+            )
+            ensure_all_datasets(cfg, verbose=False)
+            run_experiment_a(cfg, verbose=False)
+            rows = run_experiment_b(cfg, verbose=False)
+
+            self.assertTrue(all(r['tuned'] for r in rows))
+            self.assertEqual(len({r['tuning_scope'] for r in rows}), 1)
+            tuning_path = os.path.join(cfg.results_dir, 'exp_b_results_tuning.json')
+            self.assertTrue(os.path.exists(tuning_path))
+            import json
+            with open(tuning_path) as f:
+                tuning = json.load(f)
+            self.assertIn('best_params_json', tuning[0])
+            self.assertIn('cv_best_score', tuning[0])
+
 
 class TestGohrSweep(unittest.TestCase):
 

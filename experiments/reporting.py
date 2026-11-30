@@ -44,6 +44,7 @@ def annotate_significance(rows: List[Dict[str, Any]], n_test: int) -> List[Dict[
 METRIC_KEYS = (
     'accuracy', 'tpr', 'tnr', 'loss', 'roc_auc', 'ci95_low', 'ci95_high',
     'p_vs_chance', 'seconds', 'fit_seconds', 'cv_best_score', 'seed',
+    'tuned', 'tuning_scope',
 )
 
 

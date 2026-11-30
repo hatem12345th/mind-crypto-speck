@@ -66,8 +66,12 @@ class ExperimentConfig:
     tune_xgb: bool = False
     tune_n_iter: int = 10
     tune_cv: int = 3
+    tune_cap_per_class: int = 25_000
+    tune_test_per_class: int = 2_000
+    tune_max_estimators: int = 200
     xgb_n_estimators: int = 100
     xgb_max_depth: int = 6
+    xgb_n_jobs: int = 2
 
     @property
     def input_channels(self) -> int:

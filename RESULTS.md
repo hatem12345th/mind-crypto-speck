@@ -12,7 +12,7 @@ Consolidated experimental findings for the **MIND-Crypt** reproduction and full 
 | **TransferAnalyst (Part 1 Scaling)** | `5, 6, 21, 22` | Random-IV CBC (`5k, 10k, 25k`/cls XGBoost) | `0.4922 – 0.5072` | Frozen ResNet features + XGBoost remain at chance baseline across Tables 4–6. |
 | **DeepAnalyst (All Rounds)** | `1 → 22` | Random-IV CBC (`25k`/cls train, `10k`/cls test) | `0.4909 – 0.5060` | Uniform 32-bit IVs blind inputs across every round from Round 1 through Round 22. |
 | **TransferAnalyst (All Rounds)** | `1 → 22` | Random-IV CBC (`10k`/cls XGBoost) | `0.4928 – 0.5072` | Consistent ~50% accuracy across all 22 rounds and adjacent `r -> r+1` transitions. |
-| **Gohr Differential Sweep** | `1 → 22` | Differential Pairs `Δ=(0x0040, 0)` (random keys) | **`1.0000 → 0.4909`** | Same 1D-ResNet (`num_channels=4`) achieves `1.0000` (R=1), `0.8589` (R=5), `0.6617` (R=6), hitting `~0.50` at `R ≥ 7`. |
+| **Gohr Differential Sweep** | `1 → 22` | Differential Pairs `Δ=(0x0040, 0)` (random keys, 3 seeds) | **`1.0000 → 0.503`** | Same 1D-ResNet (`num_channels=4`) achieves `1.0000` (R=1), `0.8576 ± 0.0059` (R=5), `0.6479 ± 0.0087` (R=6), hitting `~0.50` at `R ≥ 7`. |
 | **Sanity Check: Fixed-IV CBC** | `5` | Fixed Zero-IV CBC (`5k`/cls train, `2k`/cls test) | **`1.0000`** | Deterministic ciphertexts separate cleanly without random IVs. |
 
 > [!NOTE]
@@ -90,7 +90,7 @@ Sources: [`results/exp_a_results.csv`](results/exp_a_results.csv) and [`results/
 
 ## 3. Full Round 1 → 22 Master Sweep
 
-Sources: [`results/exp_a_r1_22.csv`](results/exp_a_r1_22.csv), [`results/exp_b_r1_22.csv`](results/exp_b_r1_22.csv), and [`results/exp_c_gohr_r1_22.csv`](results/exp_c_gohr_r1_22.csv)
+Sources: [`results/exp_a_r1_22.csv`](results/exp_a_r1_22.csv), [`results/exp_b_r1_22.csv`](results/exp_b_r1_22.csv), and [`results/exp_c_gohr_r1_22.csv`](results/exp_c_gohr_r1_22.csv). The Gohr column below is the original single-seed (42) run; the 3-seed means are summarised in §3.1.
 
 | Round | DeepAnalyst CBC (`K1`) | DeepAnalyst CBC (`K2`) | TransferAnalyst CBC (`K1→K2`, 10k/cls) | Gohr Differential (`Δ=0x0040`) Acc | Gohr TPR | Gohr TNR | Gohr ROC-AUC |
 |---|---|---|---|---|---|---|---|
@@ -124,6 +124,18 @@ Sources: [`results/exp_a_r1_22.csv`](results/exp_a_r1_22.csv), [`results/exp_b_r
 - **TransferAnalyst Table 5 (`K1`, `21` transitions @ 10k/cls):** Accuracy range `0.4934 – 0.5072`
 - **TransferAnalyst Table 6 (`K1 -> K2`, `21` transitions @ 10k/cls):** Accuracy range `0.4928 – 0.5045`
 
+### 3.1 Three-Seed Summaries (mean ± std, seeds 1/2/3)
+
+Sources: `results/exp_c_gohr_r1_22_seeds.csv`, `results/exp_a_iv_r1_22_seeds.csv`, `results/exp_b_iv_r1_22_seeds.csv`.
+
+| Setting | R1 | R2 | R3 | R4 | R5 | R6 | R7 |
+|---|---|---|---|---|---|---|---|
+| Gohr differential (50k pairs, depth 1) | 1.000 ± 0.000 | 0.9999 ± 0.0001 | 0.9979 ± 0.0005 | 0.9527 ± 0.0049 | 0.8576 ± 0.0059 | 0.6479 ± 0.0087 | 0.5027 ± 0.0043 |
+| DeepAnalyst, `IV ‖ C`, K1→K1 | 1.000 ± 0.000 | 0.4971 ± 0.0008 | — | — | — | — | — |
+| TransferAnalyst, R1→R2 (`IV ‖ C`) | — | **0.5331 ± 0.0128** (K1), **0.5987 ± 0.0385** (K2) | 0.4970 / 0.4993 | — | — | — | — |
+
+The round-1 → round-2 transfer result is the clearest positive evidence for MIND-Crypt's TransferAnalyst idea in the realistic `IV ‖ C` setting; all other rounds remain at chance.
+
 ---
 
 ## 4. Notebook Ablations & Test Verification
@@ -137,4 +149,20 @@ Source: [`notebooks/mind_crypt_analysis.ipynb`](notebooks/mind_crypt_analysis.ip
 | **Gohr 5-Round Differential** | `R=5`, `100k` train, 12 epochs | — | **`0.8683`** | `0.8175` | `0.9190` | `0.3239` |
 
 - **Cipher Correctness:** Official NSA SPECK32/64 test vector `(0x6574, 0x694c) -> (0xa868, 0x42f2)` verified.
-- **Automated Test Suite:** `python -m unittest discover -s tests -p "test_*.py" -v` — **19 / 19 tests passed**.
+- **Automated Test Suite:** `python -m unittest discover -s tests -p "test_*.py" -v` — **33 / 33 tests passed**.
+
+---
+
+## 5. Full Paper-Profile Run (290k/class)
+
+Command:
+```bash
+python run_all.py --profile paper --tune --tune-n-iter 2 --tune-cap-per-class 5000 \
+    --tune-max-estimators 150 --results-tag paper --force-data --force-retrain
+```
+
+Sources: `results/exp_a_paper.{csv,json}`, `results/exp_b_paper.{csv,json}`, and `results/exp_b_paper_tuning.{csv,json}`.
+
+**Appendix-D tuning scope.** A single representative `R5-K1 -> R5-K2` `RandomizedSearchCV` was run on 5k/class (10k train samples, 4k test), 2 candidates, 3-fold CV; the selected parameters were reused across all 36 TransferAnalyst configurations. The search reached CV accuracy `0.5090`; selected `max_depth=7`, `learning_rate=0.291`, `subsample=0.933`, `colsample_bytree=0.687`, `reg_lambda=0.0017`, and `n_estimators` was capped at 150 for runtime. Per-config tuning with 3-fold CV would require >1,000 fits and was not run.
+
+DeepAnalyst (Tables 1–3, 100k/class test) stays at chance: accuracy range `0.4981 – 0.5023`. TransferAnalyst (Tables 4–6, 100k/class test, 5k/10k/100k/200k/290k train per class) also remains at chance in every configuration: accuracy range `0.4980 – 0.5030` across all 60 rows. This confirms that increasing the ciphertext-only budget to the paper's largest sample size does not create an advantage: with a uniform random IV, both classes induce identical ciphertext distributions.

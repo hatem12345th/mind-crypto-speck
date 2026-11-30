@@ -71,7 +71,8 @@ def tune_and_eval_xgboost(
     param_distributions: Optional[Dict[str, Any]] = None,
     base_params: Optional[Dict[str, Any]] = None,
     random_state: int = 42,
-    verbose: bool = False
+    verbose: bool = False,
+    n_jobs: int = -1,
 ) -> Dict[str, Any]:
     """
     Tune XGBoost hyperparameters using RandomizedSearchCV over the Appendix D
@@ -93,7 +94,7 @@ def tune_and_eval_xgboost(
         n_iter=n_iter,
         scoring='accuracy',
         cv=cv,
-        n_jobs=-1,
+        n_jobs=n_jobs,
         random_state=random_state,
         refit=True,
         verbose=1 if verbose else 0,
@@ -115,7 +116,8 @@ def train_and_eval_xgboost(
     tune: bool = False,
     tune_n_iter: int = 12,
     tune_cv: int = 3,
-    verbose: bool = False
+    verbose: bool = False,
+    n_jobs: Optional[int] = None,
 ) -> Dict[str, Any]:
     """
     Trains an XGBoost classifier on x_train and evaluates on x_test.
@@ -132,6 +134,7 @@ def train_and_eval_xgboost(
             cv=tune_cv,
             base_params=xgb_params,
             verbose=verbose,
+            n_jobs=-1 if n_jobs is None else n_jobs,
         )
 
     params = _default_xgb_params()

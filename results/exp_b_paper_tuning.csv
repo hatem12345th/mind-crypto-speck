@@ -1,0 +1,2 @@
+tuning_scope,source_round,n_train_per_class,n_test,n_iter,cv,n_estimators_cap,cv_best_score,best_params_json
+"R5-K1 -> R5-K2, 5000/class, 2 iter, 3-fold CV",5,5000,4000,2,3,150,0.509,"{""colsample_bytree"": 0.6872700594236812, ""gamma"": 0.40338008326003827, ""learning_rate"": 0.29106359131330695, ""max_depth"": 7, ""min_child_weight"": 3.952302325941156, ""n_estimators"": 150, ""reg_alpha"": 0.004207053950287938, ""reg_lambda"": 0.0017073967431528124, ""subsample"": 0.9330880728874675}"

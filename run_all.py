@@ -84,6 +84,10 @@ def build_config_from_args(args: argparse.Namespace) -> ExperimentConfig:
         cfg.tune_xgb = True
     if args.tune_n_iter is not None:
         cfg.tune_n_iter = args.tune_n_iter
+    if args.tune_cap_per_class is not None:
+        cfg.tune_cap_per_class = args.tune_cap_per_class
+    if args.tune_max_estimators is not None:
+        cfg.tune_max_estimators = args.tune_max_estimators
     if args.include_iv:
         cfg.include_iv = True
         if args.results_tag is None:
@@ -122,6 +126,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument('--batch-size', type=int, default=None, help="Override PyTorch batch size.")
     parser.add_argument('--tune', action='store_true', help="Enable RandomizedSearchCV hyperparameter tuning (Appendix D).")
     parser.add_argument('--tune-n-iter', type=int, default=None, help="Number of RandomizedSearchCV iterations.")
+    parser.add_argument('--tune-cap-per-class', type=int, default=None, help="Max train samples/class used for the single representative Appendix-D tuning search.")
+    parser.add_argument('--tune-max-estimators', type=int, default=None, help="Cap tuned n_estimators when reusing Appendix-D parameters (default: 200).")
     parser.add_argument('--run-gohr', action='store_true', help="Also run Experiment C (Gohr Differential sweep across rounds).")
     parser.add_argument('--gohr-train-samples', type=int, default=50_000, help="Training samples for Gohr sweep.")
     parser.add_argument('--gohr-epochs', type=int, default=8, help="Epochs per round for Gohr sweep.")
